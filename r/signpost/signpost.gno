@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/nt/avl/v0"
 	"gno.land/p/signpost/linkcard"
 )
@@ -19,6 +20,10 @@ var admin address
 
 // selfPath is this realm's package path, e.g. "gno.land/r/x/signpost".
 var selfPath string
+
+// self builds transaction links that always target Signpost, even when a
+// card is rendered inside another realm (see Embed).
+var self txlink.Realm
 
 // callerOf returns who called a crossing function. It first checks that
 // cur is this realm's own frame, so a realm handle obtained elsewhere
@@ -33,6 +38,7 @@ func callerOf(cur realm) address {
 func init(cur realm) {
 	admin = cur.Previous().Address()
 	selfPath = cur.PkgPath()
+	self = txlink.Realm(selfPath)
 }
 
 // ---------------------------------------------------------------- pages
@@ -500,3 +506,23 @@ func boolStr(b bool) string {
 func itoa64(n int64) string { return strconv.FormatInt(n, 10) }
 
 func chainHeight() int64 { return runtime.ChainHeight() }
+
+// Embed returns handle's card, links and cheer/tip/sign actions as
+// markdown, ready to place in another realm's Render, followed by a link
+// to the full page. It returns "" for an unknown or hidden page. Every
+// action link targets Signpost, wherever the card is shown.
+func Embed(handle string) string {
+	p := getPage(strings.ToLower(strings.TrimSpace(handle)))
+	if p == nil || p.Hidden {
+		return ""
+	}
+	return cardBlock(p) + "[Open @" + p.Handle + " on Signpost →](" + localPath(p.Handle) + ")\n"
+}
+
+// EmbedFor is Embed for the page owned by addr.
+func EmbedFor(addr address) string {
+	if p := pageOf(addr); p != nil {
+		return Embed(p.Handle)
+	}
+	return ""
+}

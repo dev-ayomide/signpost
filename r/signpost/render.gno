@@ -5,7 +5,6 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/moul/txlink/v0"
 	"gno.land/p/signpost/linkcard"
 )
 
@@ -44,7 +43,7 @@ func renderHome() string {
 	b.WriteString("**Your link-in-bio page, on Gno.land.** One transaction gives you a page with a gnome of your own, ")
 	b.WriteString("your links, cheers, a guestbook and a tip jar that pays you directly.\n\n")
 
-	b.WriteString("[**Claim your page →**](" + txlink.Call("Register", "handle", "", "name", "") + ")")
+	b.WriteString("[**Claim your page →**](" + self.Call("Register", "handle", "", "name", "") + ")")
 	b.WriteString(" · [Browse all pages](" + localPath("directory") + ")")
 	b.WriteString(" · [See the themes](" + localPath("themes") + ")\n\n")
 
@@ -54,8 +53,8 @@ func renderHome() string {
 		" | " + itoa(totalTips) + " | " + linkcard.FormatUgnot(totalTipUgnot) + " |\n\n")
 
 	b.WriteString("## How it works\n\n")
-	b.WriteString("1. **Claim a handle** with [`Register`](" + txlink.Call("Register", "handle", "", "name", "") + "). Your page goes live at `" + localPath("<handle>") + "`.\n")
-	b.WriteString("2. **Add links** with [`AddLink`](" + txlink.Call("AddLink", "label", "", "url", "https://") + ") and pick a look with [`SetTheme`](" + txlink.Call("SetTheme", "theme", "midnight") + ").\n")
+	b.WriteString("1. **Claim a handle** with [`Register`](" + self.Call("Register", "handle", "", "name", "") + "). Your page goes live at `" + localPath("<handle>") + "`.\n")
+	b.WriteString("2. **Add links** with [`AddLink`](" + self.Call("AddLink", "label", "", "url", "https://") + ") and pick a look with [`SetTheme`](" + self.Call("SetTheme", "theme", "midnight") + ").\n")
 	b.WriteString("3. **Share it.** Visitors can cheer, sign your guestbook and tip you GNOT. Tips go straight to your wallet: Signpost keeps nothing.\n\n")
 
 	newest := newestPages(RecentOnHome)
@@ -150,33 +149,14 @@ func renderPage(p *page) string {
 	if p.Hidden {
 		b.WriteString("> **This page was hidden by the Signpost moderator** and is not listed on the home page or in the directory.\n\n")
 	}
-	badge := plural(p.Cheers, "cheer") + " · " + plural(p.Signatures, "signature") + " · " + plural(p.TipCount, "tip")
-	b.WriteString(linkcard.Card(linkcard.Profile{
-		Name: p.Name, Handle: p.Handle, Bio: p.Bio,
-		AvatarSeed: p.AvatarSeed, Theme: p.Theme, Badge: badge,
-	}) + "\n\n")
-	// The card shows two lines of bio; print the full bio when it is longer.
-	if len([]rune(p.Bio)) > 80 {
-		b.WriteString(linkcard.EscapeMarkdown(p.Bio) + "\n\n")
-	}
-
-	if len(p.Links) == 0 {
-		b.WriteString("_No links yet._\n\n")
-	}
-	for _, l := range p.Links {
-		b.WriteString(linkcard.Button(l.Label, l.URL, p.Theme) + "\n\n")
-	}
-
-	b.WriteString("[🍺 Cheer](" + txlink.Call("Cheer", "handle", p.Handle) + ")")
-	b.WriteString(" · [💰 Tip 1 GNOT](" + txlink.NewLink("Tip").AddArgs("handle", p.Handle, "note", "").SetSend("1000000ugnot").URL() + ")")
-	b.WriteString(" · [✍️ Sign the guestbook](" + txlink.Call("Sign", "handle", p.Handle, "message", "") + ")\n\n")
+	b.WriteString(cardBlock(p))
 
 	b.WriteString("**" + plural(p.Cheers, "cheer") + "** · **" + linkcard.FormatUgnot(p.TipTotal) + " GNOT** tipped (" +
 		plural(p.TipCount, "tip") + ") · joined " + p.Created.Format("Jan 2, 2006") + "\n\n")
 
 	b.WriteString("## Guestbook\n\n")
 	if len(p.Guestbook) == 0 {
-		b.WriteString("_Nobody has signed yet. [Be the first](" + txlink.Call("Sign", "handle", p.Handle, "message", "") + ")._\n\n")
+		b.WriteString("_Nobody has signed yet. [Be the first](" + self.Call("Sign", "handle", p.Handle, "message", "") + ")._\n\n")
 	} else {
 		shown := 0
 		for i := len(p.Guestbook) - 1; i >= 0 && shown < 20; i-- {
@@ -211,11 +191,11 @@ func renderPage(p *page) string {
 	}
 	b.WriteString("Owned by " + owner + " · [Make your own page](" + localPath("") + ") · [Browse pages](" + localPath("directory") + ")\n\n")
 	b.WriteString("### Owner tools\n\n")
-	b.WriteString("- [Edit name, bio and theme](" + txlink.Call("SetProfile", "name", p.Name, "bio", p.Bio, "theme", p.Theme) + ")\n")
-	b.WriteString("- [Add a link](" + txlink.Call("AddLink", "label", "", "url", "https://") + ")\n")
-	b.WriteString("- [Reroll your gnome](" + txlink.Call("SetAvatar", "seed", "") + ")\n")
-	b.WriteString("- [Move a link](" + txlink.Call("MoveLink", "from", "", "to", "") + ") · [Remove a link](" + txlink.Call("RemoveLink", "position", "") + ")\n")
-	b.WriteString("- [Remove a guestbook message](" + txlink.Call("RemoveEntry", "n", "") + ")\n")
+	b.WriteString("- [Edit name, bio and theme](" + self.Call("SetProfile", "name", p.Name, "bio", p.Bio, "theme", p.Theme) + ")\n")
+	b.WriteString("- [Add a link](" + self.Call("AddLink", "label", "", "url", "https://") + ")\n")
+	b.WriteString("- [Reroll your gnome](" + self.Call("SetAvatar", "seed", "") + ")\n")
+	b.WriteString("- [Move a link](" + self.Call("MoveLink", "from", "", "to", "") + ") · [Remove a link](" + self.Call("RemoveLink", "position", "") + ")\n")
+	b.WriteString("- [Remove a guestbook message](" + self.Call("RemoveEntry", "n", "") + ")\n")
 	return b.String()
 }
 
@@ -249,7 +229,7 @@ func renderDirectory(n int) string {
 	total := len(visible)
 	pagesCount := (total + DirectoryPage - 1) / DirectoryPage
 	if total == 0 {
-		b.WriteString("_No pages yet. [Claim the first one](" + txlink.Call("Register", "handle", "", "name", "") + ")._\n")
+		b.WriteString("_No pages yet. [Claim the first one](" + self.Call("Register", "handle", "", "name", "") + ")._\n")
 		return b.String()
 	}
 	if n > pagesCount {
@@ -283,14 +263,14 @@ func renderDirectory(n int) string {
 func renderThemes() string {
 	var b strings.Builder
 	b.WriteString("# Themes\n\n")
-	b.WriteString("Pick one with [`SetTheme`](" + txlink.Call("SetTheme", "theme", "") + "). Your gnome comes along to every theme.\n\n")
+	b.WriteString("Pick one with [`SetTheme`](" + self.Call("SetTheme", "theme", "") + "). Your gnome comes along to every theme.\n\n")
 	for _, t := range linkcard.Themes() {
 		b.WriteString("### " + t.Title + " · `" + t.Name + "`\n\n")
 		b.WriteString(linkcard.Card(linkcard.Profile{
 			Name: "Gnome of the " + t.Title, Handle: "example", Bio: "This is how your page looks in the " + t.Title + " theme.",
 			AvatarSeed: t.Name, Theme: t.Name, Badge: "12 cheers · 4 signatures · 2 tips",
 		}) + "\n\n")
-		b.WriteString("[Use " + t.Title + "](" + txlink.Call("SetTheme", "theme", t.Name) + ")\n\n")
+		b.WriteString("[Use " + t.Title + "](" + self.Call("SetTheme", "theme", t.Name) + ")\n\n")
 	}
 	return b.String()
 }
@@ -303,7 +283,7 @@ func renderMissing(route string) string {
 	b.WriteString("# No page here yet\n\n")
 	if checkHandle(h) == "" {
 		b.WriteString("Nobody has claimed **@" + h + "**. ")
-		b.WriteString("[Claim it now](" + txlink.Call("Register", "handle", h, "name", "") + ").\n\n")
+		b.WriteString("[Claim it now](" + self.Call("Register", "handle", h, "name", "") + ").\n\n")
 	} else {
 		b.WriteString("That is not a page on Signpost.\n\n")
 	}
@@ -364,4 +344,31 @@ func gnomeOf(seed string) string {
 	start := strings.Index(s, ">") + 1
 	end := strings.LastIndex(s, "</svg>")
 	return s[start:end]
+}
+
+// cardBlock draws a page's card, its link buttons and the cheer, tip and
+// sign actions. Signpost pages and other realms (through Embed) share it.
+func cardBlock(p *page) string {
+	var b strings.Builder
+	badge := plural(p.Cheers, "cheer") + " · " + plural(p.Signatures, "signature") + " · " + plural(p.TipCount, "tip")
+	b.WriteString(linkcard.Card(linkcard.Profile{
+		Name: p.Name, Handle: p.Handle, Bio: p.Bio,
+		AvatarSeed: p.AvatarSeed, Theme: p.Theme, Badge: badge,
+	}) + "\n\n")
+	// The card shows two lines of bio; print the full bio when it is longer.
+	if len([]rune(p.Bio)) > 80 {
+		b.WriteString(linkcard.EscapeMarkdown(p.Bio) + "\n\n")
+	}
+
+	if len(p.Links) == 0 {
+		b.WriteString("_No links yet._\n\n")
+	}
+	for _, l := range p.Links {
+		b.WriteString(linkcard.Button(l.Label, l.URL, p.Theme) + "\n\n")
+	}
+
+	b.WriteString("[🍺 Cheer](" + self.Call("Cheer", "handle", p.Handle) + ")")
+	b.WriteString(" · [💰 Tip 1 GNOT](" + self.NewLink("Tip").AddArgs("handle", p.Handle, "note", "").SetSend("1000000ugnot").URL() + ")")
+	b.WriteString(" · [✍️ Sign the guestbook](" + self.Call("Sign", "handle", p.Handle, "message", "") + ")\n\n")
+	return b.String()
 }

@@ -32,4 +32,4 @@ jobs:
         run: gno lint ./...
 
       - name: Test (unit tests and filetests)
-        run: gno test -v ./p/linkcard ./r/signpost
+        run: gno test -v ./p/linkcard ./r/signpost ./r/home
