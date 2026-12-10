@@ -43,23 +43,36 @@ func TestCheckURL(t *testing.T) {
 }
 
 func TestEscapeMarkdown(t *testing.T) {
-	cases := map[string]string{
-		"plain words":         "plain words",
-		"[click](https://x)":  `\[click\]\(https\://x\)`,
-		"# heading":           `\# heading`,
-		"<b>bold</b>":         `\<b\>bold\</b\>`,
-		"line\nbreak":         "line break",
-		"![img](data:x)":      `\!\[img\]\(data\:x\)`,
-		"a_b*c":               `a\_b\*c`,
-		"émoji 🍺 stays":       "émoji 🍺 stays",
-		"tab\there":           "tab here",
-		"pipe | in table":     `pipe \| in table`,
-		"control\x01char\x7f": "controlchar",
+	// Whatever goes in, nothing that markdown or gnoweb would act on may
+	// come out unescaped, and the text must stay on one line.
+	attacks := []string{
+		"[click](https://x)",
+		"![img](data:image/svg+xml;base64,AAAA)",
+		"# heading",
+		"<b>bold</b>",
+		"<gno-form exec=\"Release\">",
+		"line\nbreak\r\n> quote",
+		"pipe | in table",
+		"bare https://evil.example link",
+		"rtl\u202Eevil\u200Bhidden",
 	}
-	for in, want := range cases {
-		if got := EscapeMarkdown(in); got != want {
-			t.Errorf("EscapeMarkdown(%q) = %q, want %q", in, got, want)
+	for _, in := range attacks {
+		got := EscapeMarkdown(in)
+		if strings.ContainsAny(got, "\n\r") {
+			t.Errorf("EscapeMarkdown(%q) = %q: contains a line break", in, got)
 		}
+		if strings.ContainsAny(got, "\u202E\u200B") {
+			t.Errorf("EscapeMarkdown(%q) = %q: kept an invisible control", in, got)
+		}
+		for i := 0; i < len(got); i++ {
+			if strings.IndexByte("[]()<>#!|:`*_", got[i]) >= 0 && (i == 0 || got[i-1] != '\\') {
+				t.Errorf("EscapeMarkdown(%q) = %q: %q at %d is not escaped", in, got, got[i], i)
+				break
+			}
+		}
+	}
+	if got := EscapeMarkdown("émoji 🍺 stays"); got != "émoji 🍺 stays" {
+		t.Errorf("plain text changed: %q", got)
 	}
 }
 

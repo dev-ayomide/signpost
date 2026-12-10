@@ -2,7 +2,6 @@ package signpost
 
 import (
 	"chain/runtime"
-	"chain/runtime/unsafe"
 	"strconv"
 	"strings"
 
@@ -206,7 +205,11 @@ func renderPage(p *page) string {
 	}
 
 	b.WriteString("---\n\n")
-	b.WriteString("Owned by `" + p.Owner.String() + "` · [Make your own page](" + localPath("") + ") · [Browse pages](" + localPath("directory") + ")\n\n")
+	owner := "`" + p.Owner.String() + "`"
+	if u := registeredName(p.Owner); u != "" {
+		owner = "[@" + u + "](/u/" + u + ") ✓ (gno.land username)"
+	}
+	b.WriteString("Owned by " + owner + " · [Make your own page](" + localPath("") + ") · [Browse pages](" + localPath("directory") + ")\n\n")
 	b.WriteString("### Owner tools\n\n")
 	b.WriteString("- [Edit name, bio and theme](" + txlink.Call("SetProfile", "name", p.Name, "bio", p.Bio, "theme", p.Theme) + ")\n")
 	b.WriteString("- [Add a link](" + txlink.Call("AddLink", "label", "", "url", "https://") + ")\n")
@@ -216,11 +219,16 @@ func renderPage(p *page) string {
 	return b.String()
 }
 
+// personLink names an address: its Signpost page first, then its gno.land
+// username, then a short form of the address linked to its /u page.
 func personLink(addr address) string {
 	if p := pageOf(addr); p != nil {
 		return "[@" + p.Handle + "](" + localPath(p.Handle) + ")"
 	}
-	return "`" + linkcard.ShortAddress(addr.String()) + "`"
+	if u := registeredName(addr); u != "" {
+		return "[@" + u + "](/u/" + u + ")"
+	}
+	return "[" + linkcard.ShortAddress(addr.String()) + "](/u/" + addr.String() + ")"
 }
 
 // ---------------------------------------------------------------- directory
@@ -302,9 +310,6 @@ func renderMissing(route string) string {
 	b.WriteString("[Back to Signpost](" + localPath("") + ")\n")
 	return b.String()
 }
-
-// selfPath is this realm's package path, captured while it is deployed.
-var selfPath = unsafe.CurrentRealm().PkgPath()
 
 // localPath returns the gnoweb path of a Signpost route, e.g. "/r/x/signpost:ada".
 func localPath(route string) string {

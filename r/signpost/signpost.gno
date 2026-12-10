@@ -14,16 +14,33 @@ import (
 )
 
 // admin can hide abusive pages from the public lists. It starts as the
-// deployer; init and global declarations are the only place the
-// deployer is visible.
-var admin = unsafe.PreviousRealm().Address()
+// deployer, set in init.
+var admin address
+
+// selfPath is this realm's package path, e.g. "gno.land/r/x/signpost".
+var selfPath string
+
+// callerOf returns who called a crossing function. It first checks that
+// cur is this realm's own frame, so a realm handle obtained elsewhere
+// cannot be passed in to act as someone else.
+func callerOf(cur realm) address {
+	if !cur.IsCurrent() {
+		panic("signpost: realm handle is not current")
+	}
+	return cur.Previous().Address()
+}
+
+func init(cur realm) {
+	admin = cur.Previous().Address()
+	selfPath = cur.PkgPath()
+}
 
 // ---------------------------------------------------------------- pages
 
 // Register claims handle for the caller and creates their page.
 // Each address owns at most one page. name may be empty.
 func Register(cur realm, handle, name string) {
-	caller := cur.Previous().Address()
+	caller := callerOf(cur)
 	if pageOf(caller) != nil {
 		panic("you already have a page: @" + pageOf(caller).Handle)
 	}
@@ -34,8 +51,15 @@ func Register(cur realm, handle, name string) {
 	if pages.Has(handle) {
 		panic("@" + handle + " is taken, try another handle")
 	}
+	if reason := checkHandleOwner(handle, caller); reason != "" {
+		panic(reason)
+	}
 	name = clean(name)
 	checkLen("name", name, MaxNameLen)
+	pname, pbio := profileDefaults(caller)
+	if name == "" {
+		name = linkcard.Truncate(clean(pname), MaxNameLen)
+	}
 	if name == "" {
 		name = handle
 	}
@@ -45,6 +69,7 @@ func Register(cur realm, handle, name string) {
 		Handle:     handle,
 		Owner:      caller,
 		Name:       name,
+		Bio:        linkcard.Truncate(clean(pbio), MaxBioLen),
 		AvatarSeed: handle,
 		Theme:      linkcard.DefaultTheme().Name,
 		cheerers:   avl.NewTree(),
@@ -62,7 +87,7 @@ func Register(cur realm, handle, name string) {
 // SetProfile updates name, bio and theme in one transaction.
 // Pass an empty theme to keep the current one.
 func SetProfile(cur realm, name, bio, theme string) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	setName(p, name)
 	setBio(p, bio)
 	if strings.TrimSpace(theme) != "" {
@@ -73,28 +98,28 @@ func SetProfile(cur realm, name, bio, theme string) {
 
 // SetName changes the display name on your page.
 func SetName(cur realm, name string) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	setName(p, name)
 	touch(p, "name")
 }
 
 // SetBio changes the short text under your name (160 characters max).
 func SetBio(cur realm, bio string) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	setBio(p, bio)
 	touch(p, "bio")
 }
 
 // SetTheme picks your page's colors. See the themes gallery for names.
 func SetTheme(cur realm, theme string) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	setTheme(p, theme)
 	touch(p, "theme")
 }
 
 // SetAvatar rerolls your gnome: any word gives a different gnome.
 func SetAvatar(cur realm, seed string) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	seed = clean(seed)
 	checkLen("avatar seed", seed, MaxSeedLen)
 	if seed == "" {
@@ -137,7 +162,7 @@ func touch(p *page, what string) {
 // AddLink appends a button to your page. url must start with https://,
 // http://, mailto: or a gno.land path such as /r/... .
 func AddLink(cur realm, label, url string) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	if len(p.Links) >= MaxLinks {
 		panic("a page holds at most 12 links: remove one first")
 	}
@@ -148,7 +173,7 @@ func AddLink(cur realm, label, url string) {
 
 // UpdateLink replaces link number position (1 is the top link).
 func UpdateLink(cur realm, position int, label, url string) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	i := linkIndex(p, position)
 	label, url = checkLink(label, url)
 	p.Links[i] = link{Label: label, URL: url}
@@ -157,7 +182,7 @@ func UpdateLink(cur realm, position int, label, url string) {
 
 // RemoveLink deletes link number position (1 is the top link).
 func RemoveLink(cur realm, position int) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	i := linkIndex(p, position)
 	links := make([]link, 0, len(p.Links)-1)
 	links = append(links, p.Links[:i]...)
@@ -168,7 +193,7 @@ func RemoveLink(cur realm, position int) {
 
 // MoveLink moves link number from to position to (1 is the top link).
 func MoveLink(cur realm, from, to int) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	i := linkIndex(p, from)
 	j := linkIndex(p, to)
 	if i == j {
@@ -201,7 +226,7 @@ func linkIndex(p *page, position int) int {
 
 // Cheer adds your cheer to someone's page. One cheer per address per page.
 func Cheer(cur realm, handle string) {
-	caller := cur.Previous().Address()
+	caller := callerOf(cur)
 	p := mustGetPage(handle)
 	if caller == p.Owner {
 		panic("you cannot cheer your own page")
@@ -225,7 +250,7 @@ func HasCheered(handle string, addr address) bool {
 // Sign writes a message in a page's guestbook (140 characters max).
 // The page owner can remove entries with RemoveEntry.
 func Sign(cur realm, handle, message string) {
-	caller := cur.Previous().Address()
+	caller := callerOf(cur)
 	p := mustGetPage(handle)
 	message = clean(message)
 	if message == "" {
@@ -257,7 +282,7 @@ func Sign(cur realm, handle, message string) {
 // RemoveEntry deletes guestbook entry number n from your page, counting
 // from the newest (1 is the most recent message).
 func RemoveEntry(cur realm, n int) {
-	p := mustOwnPage(cur.Previous().Address())
+	p := mustOwnPage(callerOf(cur))
 	if n < 1 || n > len(p.Guestbook) {
 		panic("there is no guestbook entry number " + itoa(n))
 	}
@@ -272,10 +297,14 @@ func RemoveEntry(cur realm, n int) {
 // Tip sends the GNOT attached to this call straight to the page owner.
 // Attach at least 0.001 GNOT (1000ugnot). Signpost keeps nothing.
 func Tip(cur realm, handle, note string) {
+	caller := callerOf(cur)
+	// OriginSend is what the wallet attached to the whole transaction, so
+	// it is only this call's payment when a wallet called Tip directly.
+	// From another realm or a MsgRun script, the coins may already have
+	// been spent, so those callers are refused. These two checks go together.
 	if !cur.Previous().IsUserCall() {
 		panic("tips must be sent directly from a wallet")
 	}
-	caller := cur.Previous().Address()
 	p := mustGetPage(handle)
 	if caller == p.Owner {
 		panic("you cannot tip your own page")
@@ -311,7 +340,7 @@ func Tip(cur realm, handle, note string) {
 
 // Transfer gives your page to another address, which must not own a page.
 func Transfer(cur realm, to address) {
-	caller := cur.Previous().Address()
+	caller := callerOf(cur)
 	p := mustOwnPage(caller)
 	if !to.IsValid() {
 		panic("invalid address")
@@ -322,6 +351,9 @@ func Transfer(cur realm, to address) {
 	if pageOf(to) != nil {
 		panic("that address already owns a page")
 	}
+	if reason := checkHandleOwner(p.Handle, to); reason != "" {
+		panic(reason)
+	}
 	owners.Remove(caller.String())
 	owners.Set(to.String(), p.Handle)
 	p.Owner = to
@@ -331,7 +363,7 @@ func Transfer(cur realm, to address) {
 
 // Release deletes your page and frees the handle. This cannot be undone.
 func Release(cur realm, confirmHandle string) {
-	caller := cur.Previous().Address()
+	caller := callerOf(cur)
 	p := mustOwnPage(caller)
 	if confirmHandle != p.Handle {
 		panic("to delete your page, pass your handle \"" + p.Handle + "\" as confirmation")
@@ -348,7 +380,7 @@ func Release(cur realm, confirmHandle string) {
 // SetHidden hides a page from the home page and directory (admin only).
 // A hidden page stays reachable at its own address, marked as hidden.
 func SetHidden(cur realm, handle string, hidden bool) {
-	if cur.Previous().Address() != admin {
+	if callerOf(cur) != admin {
 		panic("only the Signpost admin can hide pages")
 	}
 	p := mustGetPage(handle)
@@ -358,7 +390,7 @@ func SetHidden(cur realm, handle string, hidden bool) {
 
 // SetAdmin hands moderation to another address (admin only).
 func SetAdmin(cur realm, next address) {
-	if cur.Previous().Address() != admin {
+	if callerOf(cur) != admin {
 		panic("only the Signpost admin can change the admin")
 	}
 	if !next.IsValid() {
@@ -377,6 +409,7 @@ func Admin() address { return admin }
 type Profile struct {
 	Handle     string
 	Owner      address
+	Username   string // the owner's gno.land username (r/sys/users), "" if none
 	Name       string
 	Bio        string
 	AvatarSeed string
@@ -427,8 +460,8 @@ func ProfileOf(handle string) (Profile, bool) {
 		links[i] = Link{Label: l.Label, URL: l.URL}
 	}
 	return Profile{
-		Handle: p.Handle, Owner: p.Owner, Name: p.Name, Bio: p.Bio,
-		AvatarSeed: p.AvatarSeed, Theme: p.Theme, Links: links,
+		Handle: p.Handle, Owner: p.Owner, Username: registeredName(p.Owner),
+		Name: p.Name, Bio: p.Bio, AvatarSeed: p.AvatarSeed, Theme: p.Theme, Links: links,
 		Cheers: p.Cheers, TipTotal: p.TipTotal, TipCount: p.TipCount,
 		Signatures: p.Signatures, Hidden: p.Hidden,
 		Created: p.Created, Updated: p.Updated,

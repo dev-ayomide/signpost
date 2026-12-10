@@ -320,6 +320,12 @@ func TestTip(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	testing.SetOriginSend(send)
 	mustPanic(t, "own page", func() { Tip(cross(cur), "ada", "") })
+
+	// Regression: another realm must not be able to tip with coins the
+	// wallet attached for something else in the same transaction.
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/evil/tipjar"))
+	testing.SetOriginSend(send)
+	mustPanic(t, "directly from a wallet", func() { Tip(cross(cur), "ada", "") })
 }
 
 func TestTransferAndRelease(cur realm, t *testing.T) {

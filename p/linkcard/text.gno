@@ -1,32 +1,22 @@
 package linkcard
 
-import "strings"
+import (
+	"strings"
+
+	"gno.land/p/nt/markdown/sanitize/v0"
+)
 
 // MaxURLLen is the longest link target CheckURL accepts.
 const MaxURLLen = 256
 
-// EscapeMarkdown makes user text safe to embed in gnoweb markdown: it
-// collapses line breaks to spaces and backslash-escapes every character
-// markdown (or the HTML inside it) could interpret, so a name or a
-// message can never become a link, an image, a heading or a tag.
+// EscapeMarkdown makes user text safe to embed in gnoweb markdown, on
+// one line. It builds on the shared sanitizer (gno.land/p/nt/markdown/
+// sanitize/v0), which folds line breaks, strips invisible bidi and
+// zero-width characters, and escapes every inline markdown and <gno-…>
+// construct. It also escapes "|" so text is safe in table cells, and ":"
+// so a bare "https://…" in a bio never turns into a link.
 func EscapeMarkdown(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		switch r {
-		case '\n', '\r', '\t':
-			b.WriteRune(' ')
-		case '\\', '`', '*', '_', '{', '}', '[', ']', '(', ')', '#', '+',
-			'-', '.', '!', '|', '<', '>', '~', '&', '"', '=', ':', '$', '%':
-			b.WriteRune('\\')
-			b.WriteRune(r)
-		default:
-			if r < 0x20 || r == 0x7f {
-				continue // drop other control characters
-			}
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
+	return strings.ReplaceAll(sanitize.TableCell(s), ":", `\:`)
 }
 
 // EscapeXML makes text safe inside SVG text nodes and attribute values.
