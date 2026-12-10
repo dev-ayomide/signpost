@@ -11,7 +11,7 @@ One transaction gives you a page at `/r/<namespace>/signpost:<your-handle>`, dra
 
 There is no server, no frontend to host and no database. The realm's `Render()` is the website.
 
-> **Live on the Onyx testnet:** `https://onyx.testnets.gno.land/r/<ADDRESS>/signpost` _(link added after deployment)_
+> **Live on the Onyx testnet:** https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost
 > **Demo video:** _(link added after recording)_
 
 ---
@@ -41,12 +41,12 @@ Every step works from the realm's **Actions** tab in gnoweb with the [Adena](htt
 With `gnokey`:
 
 ```sh
-gnokey maketx call -pkgpath gno.land/r/<ADDRESS>/signpost -func Register \
+gnokey maketx call -pkgpath gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost -func Register \
   -args ada -args "Ada Lovelace" \
   -gas-fee 1000000ugnot -gas-wanted 20000000 \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast mykey
 
-gnokey maketx call -pkgpath gno.land/r/<ADDRESS>/signpost -func Tip \
+gnokey maketx call -pkgpath gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost -func Tip \
   -args ada -args "great talk" -send 1000000ugnot \
   -gas-fee 1000000ugnot -gas-wanted 20000000 \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast mykey
@@ -80,7 +80,7 @@ scripts/deploy.sh  test + deploy both packages under your address
 ### Use it from your realm
 
 ```go
-import "gno.land/r/<ADDRESS>/signpost"
+import "gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost"
 
 signpost.DisplayName(addr)        // "@ada", or "g1jg8m…sqf5" when there is no page
 signpost.AvatarOf(addr, 48)       // markdown image of their gnome (every address gets one)
@@ -92,7 +92,7 @@ p, ok := signpost.ProfileOf("ada") // copy of name, bio, links, theme and stats
 Or just the drawing kit, which holds no state:
 
 ```go
-import "gno.land/p/<ADDRESS>/linkcard"
+import "gno.land/p/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/linkcard"
 
 linkcard.Gnome("any seed", 64, "alt text")                 // avatar image
 linkcard.Card(linkcard.Profile{Name: "Ada", Handle: "ada"}) // profile card

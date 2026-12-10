@@ -47,10 +47,24 @@ echo "Running tests..."
 BAL="$(gnokey query "bank/balances/$ADDR" -remote "$REMOTE" | sed -n 's/^data: //p')"
 echo "Balance: ${BAL:-unknown}"
 
+# exists reports whether a package is already on chain (packages cannot be
+# overwritten, so a second run skips the ones already published).
+exists() {
+  local hex
+  hex="$(printf %s "$1" | xxd -p | tr -d '\n')"
+  curl -sS -m 30 "${REMOTE%:443}/abci_query?path=%22vm/qfile%22&data=0x$hex" |
+    python3 -I -c 'import sys,json; r=json.load(sys.stdin)["result"]["response"]["ResponseBase"]; sys.exit(0 if not r.get("Error") else 1)'
+}
+
+# Deploying the realm costs about 65M gas; 1000 gas costs 1ugnot.
 publish() {
+  if exists "$1"; then
+    echo "  already published, skipping"
+    return
+  fi
   gnokey maketx addpkg \
     -pkgpath "$1" -pkgdir "$2" \
-    -gas-fee 100000ugnot -gas-wanted 50000000 -max-deposit 20000000ugnot \
+    -gas-fee 200000ugnot -gas-wanted 150000000 -max-deposit 20000000ugnot \
     -broadcast -chainid "$CHAINID" -remote "$REMOTE" \
     "$KEY"
 }
