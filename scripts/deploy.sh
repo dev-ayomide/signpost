@@ -50,7 +50,7 @@ echo "Balance: ${BAL:-unknown}"
 publish() {
   gnokey maketx addpkg \
     -pkgpath "$1" -pkgdir "$2" \
-    -gas-fee 10000000ugnot -gas-wanted 50000000 -max-deposit 100000000ugnot \
+    -gas-fee 100000ugnot -gas-wanted 50000000 -max-deposit 20000000ugnot \
     -broadcast -chainid "$CHAINID" -remote "$REMOTE" \
     "$KEY"
 }
