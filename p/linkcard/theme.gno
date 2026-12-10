@@ -11,7 +11,8 @@ type Theme struct {
 	Accent   string // highlights (handle, borders)
 	ButtonBg string // link button fill
 	ButtonFg string // link button label
-	Font     string // CSS font-family list
+	Font     string // CSS font-family list for body text
+	Display  string // CSS font-family list for the painted name and link labels
 }
 
 const (
@@ -26,43 +27,43 @@ var themes = []Theme{
 		Name: "tavern", Title: "Tavern",
 		BgFrom: "#3b2414", BgTo: "#7a4a22",
 		Text: "#fff4e0", Muted: "#e8c99b", Accent: "#ffb547",
-		ButtonBg: "#ffb547", ButtonFg: "#2b1a0e", Font: fontSerif,
+		ButtonBg: "#ffb547", ButtonFg: "#2b1a0e", Font: fontSerif, Display: `'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif`,
 	},
 	{
 		Name: "midnight", Title: "Midnight",
 		BgFrom: "#0b1026", BgTo: "#28306b",
 		Text: "#eef1ff", Muted: "#aab3e6", Accent: "#8ea2ff",
-		ButtonBg: "#eef1ff", ButtonFg: "#141a40", Font: fontSans,
+		ButtonBg: "#3a4790", ButtonFg: "#eef1ff", Font: fontSans, Display: `Didot,'Bodoni 72','Bodoni MT',Georgia,serif`,
 	},
 	{
 		Name: "meadow", Title: "Meadow",
 		BgFrom: "#e9f7df", BgTo: "#b9e3a4",
 		Text: "#1d3b17", Muted: "#3f6b34", Accent: "#2f7d32",
-		ButtonBg: "#2f7d32", ButtonFg: "#f4fff0", Font: fontSans,
+		ButtonBg: "#2f7d32", ButtonFg: "#f4fff0", Font: fontSans, Display: `'Hoefler Text','Book Antiqua',Palatino,Georgia,serif`,
 	},
 	{
 		Name: "neon", Title: "Neon",
 		BgFrom: "#0a0a0a", BgTo: "#1f0937",
 		Text: "#f5f5f5", Muted: "#c7a6ff", Accent: "#39ff9f",
-		ButtonBg: "#39ff9f", ButtonFg: "#0a0a0a", Font: fontMono,
+		ButtonBg: "#39ff9f", ButtonFg: "#0a0a0a", Font: fontMono, Display: fontMono,
 	},
 	{
 		Name: "paper", Title: "Paper",
 		BgFrom: "#fbf8f1", BgTo: "#efe8d8",
 		Text: "#24201a", Muted: "#6b6253", Accent: "#b4532a",
-		ButtonBg: "#24201a", ButtonFg: "#fbf8f1", Font: fontSerif,
+		ButtonBg: "#24201a", ButtonFg: "#fbf8f1", Font: fontSerif, Display: `Baskerville,'Baskerville Old Face','Libre Baskerville',Georgia,serif`,
 	},
 	{
 		Name: "ocean", Title: "Ocean",
 		BgFrom: "#023047", BgTo: "#0a7ea4",
 		Text: "#f1fbff", Muted: "#b5e6f7", Accent: "#ffd166",
-		ButtonBg: "#ffd166", ButtonFg: "#023047", Font: fontSans,
+		ButtonBg: "#ffd166", ButtonFg: "#023047", Font: fontSans, Display: `'Gill Sans','Gill Sans MT',Optima,Candara,sans-serif`,
 	},
 	{
 		Name: "rose", Title: "Rose",
 		BgFrom: "#fff0f3", BgTo: "#ffc4d1",
 		Text: "#4a1022", Muted: "#8a3a52", Accent: "#d6336c",
-		ButtonBg: "#d6336c", ButtonFg: "#fff0f3", Font: fontSans,
+		ButtonBg: "#d6336c", ButtonFg: "#fff0f3", Font: fontSans, Display: `'Snell Roundhand','Apple Chancery','Segoe Script',cursive`,
 	},
 }
 

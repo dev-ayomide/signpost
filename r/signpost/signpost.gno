@@ -516,7 +516,7 @@ func Embed(handle string) string {
 	if p == nil || p.Hidden {
 		return ""
 	}
-	return cardBlock(p) + "[Open @" + p.Handle + " on Signpost →](" + localPath(p.Handle) + ")\n"
+	return cardBlock(p, false) + "[Open @" + p.Handle + " on Signpost →](" + localPath(p.Handle) + ")\n"
 }
 
 // EmbedFor is Embed for the page owned by addr.

@@ -398,7 +398,7 @@ func TestModeration(cur realm, t *testing.T) {
 func TestRender(cur realm, t *testing.T) {
 	reset()
 	home := Render("")
-	for _, want := range []string{"# Signpost", "Claim your page", "| 0 | 0 | 0 | 0 | 0 |"} {
+	for _, want := range []string{"# Signpost", "Claim your handle", "| 0 | 0 | 0 | 0 | 0 |"} {
 		if !strings.Contains(home, want) {
 			t.Errorf("empty home page is missing %q", want)
 		}
@@ -423,7 +423,7 @@ func TestRender(cur realm, t *testing.T) {
 		"[@bob](",                           // signer with a page is linked
 		"func=Cheer",                        // action links
 		"func=Tip",
-		"func=Sign",
+		`exec="Sign"`,
 		"1000000ugnot",
 	} {
 		if !strings.Contains(page, want) {

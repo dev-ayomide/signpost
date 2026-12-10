@@ -20,8 +20,8 @@ func TestHomeShowsOwnersCard(cur realm, t *testing.T) {
 
 	got := Render("")
 	for _, want := range []string{
-		"data:image/svg+xml",                  // the card is drawn
-		"$help&func=Cheer&handle=homey",       // actions are present...
+		"data:image/svg+xml",                 // the card is drawn
+		"$help&func=Cheer&handle=homey",      // actions are present...
 		"/r/signpost/signpost$help&func=Tip", // ...and target Signpost, not this realm
 		"Open @homey on Signpost",
 	} {
