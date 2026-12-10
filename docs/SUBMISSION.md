@@ -7,7 +7,7 @@ Your link-in-bio page on Gno.land: claim a handle in one transaction and get a p
 
 **Links:**
 - GitHub: `https://github.com/<you>/signpost`
-- Live deployment: https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost
+- Live deployment: https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1
 - Demo video: `https://youtu.be/<id>`
 
 **Tags:** Social, Crypto / Web3, Gno.land
