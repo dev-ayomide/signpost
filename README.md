@@ -1,148 +1,151 @@
 # Signpost
 
-**Your link-in-bio page, on Gno.land.**
+**Your link-in-bio page, hung on Gno.land.**
 
-One transaction gives you a page at `/r/<namespace>/signpost:<your-handle>`, drawn directly by gnoweb. It shows:
-- a themed card with **a gnome of your own**
-- your links as buttons
-- cheers
-- a guestbook
-- a tip jar that pays GNOT **straight into your wallet**
+Claim a handle and you get a hanging tavern sign: a gnome of your own, your name painted on wood, your links as the arms of a signpost, a guestbook, cheers, and a tip jar that pays GNOT straight into your wallet. Everything is drawn on chain by the realm's `Render()` and served by gnoweb. There is no website, no server and nothing to host.
 
-There is no server, no frontend to host and no database. The realm's `Render()` is the website.
+| | |
+|---|---|
+| **Live (Onyx testnet)** | https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1 |
+| **Themes gallery** | https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1:themes |
+| **Home realm demo** | https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/home |
+| **Demo video** | _(added after recording)_ |
+| **Tests** | 25 unit tests + 3 filetests, run by CI on gno v1.8.1 ([workflow](.github/workflows/test.yml)) |
 
-> **Live on the Onyx testnet:** https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost
-> **Demo video:** _(link added after recording)_
+## For judges
 
----
+| Criterion | Where to look |
+|---|---|
+| **Technical quality** | Three packages: a stateless drawing kit (`p/linkcard`), the app (`r/signpost`), and a home realm (`r/home`) that reuses both. Follows the core team's contract-review checklist: `cur.IsCurrent()` before every caller check, `IsUserCall` paired with `OriginSend`, no exported pointers into state, user text through `p/nt/markdown/sanitize/v0`. Filetests cover a realm trying to spend a wallet's tip and hostile input trying to inject links, forms or headings. |
+| **Ecosystem fit** | Reads gno.land's own identity instead of inventing one: `r/sys/users` usernames get a ✓, and a handle that matches or *looks like* someone else's username (`leonard0` for `leonardo`) is refused, using the registry's own look-alike rules. New pages start from your `r/demo/profile` name and bio. |
+| **User appeal** | Claim a handle, sign a guestbook and edit your page with forms right on the page (`<gno-form>`), no Actions tab needed. Seven themes, each with its own lettering. |
+| **Creativity** | The page *is* a signpost: procedural wood grain seeded by your handle, iron chains, carved bevels, links as signpost arms. And gnoweb's `/u/<you>` page links to `r/<you>/home`, which almost nobody has: deploy the small home template there and your gno.land profile shows your sign. |
+| **Docs & demo** | This README, doc comments written for gnoweb's source view, the filetests as executable examples, and the video above. |
 
-## Why
+## Try it
 
-Every builder in this ecosystem has a `g1…` address and nowhere to point people. Link-in-bio pages are one of the most shared things on the web, and gnoweb already turns realms into pages. Signpost puts the two together.
+Open the [live realm](https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1) with the [Adena](https://adena.app) wallet on Onyx (test GNOT from the [faucet](https://faucet.gno.land)):
 
-- **For people:** a page you own, a handle people can remember, and a tip jar.
-- **For builders:** a name service. Import the realm and show `@ada` and her gnome instead of `g1jg8m…sqf5`.
+1. **Claim your handle** with the form on the home page.
+2. Open your page (`…/signpost/v1:<handle>`). At the bottom, **Owner tools** has forms to set your name, bio and theme, and to add links.
+3. Visit a friend's page: **Cheer**, **Tip 1 GNOT**, or sign their guestbook with the form.
 
-## Try it in 60 seconds
-
-Every step works from the realm's **Actions** tab in gnoweb with the [Adena](https://adena.app) wallet, or with `gnokey`:
-
-| Step | Function | Example |
-|---|---|---|
-| Claim a handle | `Register(handle, name)` | `Register("ada", "Ada Lovelace")` |
-| Say who you are | `SetProfile(name, bio, theme)` | `SetProfile("Ada", "First programmer", "midnight")` |
-| Add links | `AddLink(label, url)` | `AddLink("Blog", "https://ada.example")` |
-| Change your gnome | `SetAvatar(seed)` | `SetAvatar("lucky")`: any word gives a new gnome |
-| Visit a friend | open `…/signpost:bob` | |
-| Cheer them | `Cheer(handle)` | one cheer per address per page |
-| Sign their guestbook | `Sign(handle, message)` | up to 140 characters |
-| Tip them | `Tip(handle, note)` + attach GNOT | at least 0.001 GNOT, sent to the owner in the same transaction |
-
-With `gnokey`:
+Or from a terminal:
 
 ```sh
-gnokey maketx call -pkgpath gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost -func Register \
-  -args ada -args "Ada Lovelace" \
-  -gas-fee 1000000ugnot -gas-wanted 20000000 \
-  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast mykey
+R=gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1
+NET="-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast"
 
-gnokey maketx call -pkgpath gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost -func Tip \
-  -args ada -args "great talk" -send 1000000ugnot \
-  -gas-fee 1000000ugnot -gas-wanted 20000000 \
-  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast mykey
+gnokey maketx call -pkgpath $R -func Register -args ada -args "Ada Lovelace" $NET mykey
+gnokey maketx call -pkgpath $R -func AddLink  -args "My notes" -args https://ada.example $NET mykey
+gnokey maketx call -pkgpath $R -func Tip      -args ada -args "great talk" -send 1000000ugnot $NET mykey
 ```
 
-## What's in the repo
+### Hang your sign on your gno.land profile
+
+gnoweb's user page (`/u/<you>`) links to `gno.land/r/<you>/home`. [`r/home`](r/home/home.gno) is a tiny realm that shows its deployer's Signpost sign there, with working cheer, tip and guestbook buttons. It keeps no state, so editing your Signpost page updates it. `scripts/deploy.sh` deploys it for you.
+
+## How it is built
 
 ```
-p/linkcard/   stateless drawing kit, reusable by any realm
-  card.gno      profile cards, link buttons, theme swatches (inline SVG)
-  gnome.gno     23,040 deterministic gnome avatars from any seed
-  theme.gno     7 themes: tavern, midnight, meadow, neon, paper, ocean, rose
-  text.gno      markdown/XML escaping, link checks, GNOT formatting
-r/signpost/   the app
-  store.gno     state, limits, validation
-  signpost.gno  public functions: pages, links, cheers, guestbook, tips, ownership
-  render.gno    gnoweb pages: home, profile, directory, themes
-scripts/deploy.sh  test + deploy both packages under your address
+p/linkcard/        stateless drawing kit, reusable by any realm
+  card.gno           hanging signs, signpost arms, plaques (inline SVG)
+  gnome.gno          23,040 deterministic gnome avatars from any seed
+  theme.gno          7 themes, each with colours and a display typeface
+  text.gno           escaping (built on the shared sanitizer), link checks
+r/signpost/        the app
+  store.gno          state, limits, validation
+  signpost.gno       pages, links, cheers, guestbook, tips, ownership, name service, Embed
+  identity.gno       r/sys/users and r/demo/profile integration
+  render.gno         gnoweb pages and gnoweb components (forms, columns, buttons)
+  filetests/         end-to-end scenarios with golden output
+r/home/            your home realm, showing your sign
+scripts/deploy.sh  test, rewrite paths to your namespace, publish all three
 ```
+
+Everything on the page is gnoweb markdown plus `data:image/svg+xml` images; there is no raw HTML. The wood grain is an SVG `feTurbulence` filter stretched along the board and seeded from the handle, so every sign's planks differ and nothing is stored for it.
 
 ### Pages
 
 | Path | What it shows |
 |---|---|
-| `signpost` | Home: claim a page, live stats, newest pages, most cheered |
-| `signpost:<handle>` | That person's page |
-| `signpost:directory?p=2` | Every page, newest first, 20 per page |
-| `signpost:themes` | Gallery of all themes |
-| `signpost:<free-handle>` | "Nobody has claimed @x yet": one click to claim it |
+| `signpost/v1` | Home: claim form, how it works, stats, newest and most-cheered signs |
+| `signpost/v1:<handle>` | That person's sign, links, guestbook, tally, owner tools |
+| `signpost/v1:directory?p=2` | Every page, newest first, 20 per page |
+| `signpost/v1:themes` | All seven themes, with a sample sign and arm each |
+| `signpost/v1:<free-handle>` | "Nobody has claimed @x yet", with a link to claim it |
 
 ### Use it from your realm
 
 ```go
-import "gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost"
+import "gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1"
 
-signpost.DisplayName(addr)        // "@ada", or "g1jg8m…sqf5" when there is no page
-signpost.AvatarOf(addr, 48)       // markdown image of their gnome (every address gets one)
-signpost.HandleOf(addr)           // "ada" or ""
-signpost.OwnerOf("ada")           // address
-p, ok := signpost.ProfileOf("ada") // copy of name, bio, links, theme and stats
+signpost.DisplayName(addr)         // "@ada", or "g1jg8m…sqf5" when there is no page
+signpost.AvatarOf(addr, 48)        // their gnome as a markdown image (every address gets one)
+signpost.EmbedFor(addr)            // their whole sign, buttons pointing back to Signpost
+p, ok := signpost.ProfileOf("ada") // a copy: name, bio, links, stats, gno.land username
 ```
 
-Or just the drawing kit, which holds no state:
+The drawing kit holds no state:
 
 ```go
-import "gno.land/p/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/linkcard"
+import "gno.land/p/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/linkcard/v1"
 
-linkcard.Gnome("any seed", 64, "alt text")                 // avatar image
-linkcard.Card(linkcard.Profile{Name: "Ada", Handle: "ada"}) // profile card
-linkcard.Button("Docs", "https://docs.gno.land", "ocean")   // link button
-ok, reason := linkcard.CheckURL(userInput)                  // safe-link check
-safe := linkcard.EscapeMarkdown(userInput)                  // safe text for Render
+linkcard.Card(linkcard.Profile{Name: "Ada", Handle: "ada", Theme: "tavern"})
+linkcard.Arm("Docs", "https://docs.gno.land", "ocean", 0)
+linkcard.Gnome("any seed", 64, "alt text")
+ok, reason := linkcard.CheckURL(userInput)
 ```
 
-## Design and security notes
+## Security
 
-- **Caller identity always comes from `cur.Previous().Address()`.** No function takes an address as "who is calling", which closes threat class 2 (designation forgery) in [`gno-security.md`](https://github.com/gnolang/gno/blob/master/docs/resources/gno-security.md).
-- **Tips are forwarded in the same call** with an `OriginSend` banker, which can only move the coins attached to that message. `Tip` only accepts direct wallet calls (`IsUserCall`), so another realm cannot replay someone's payment. The realm never holds funds, so there is nothing to drain.
-- **No markdown or SVG injection.**
-  - Every user string is escaped before `Render` prints it: markdown specials, HTML, and line breaks.
-  - Card and button text is XML-escaped inside the SVG.
-  - Links must be `https://`, `http://`, `mailto:` or a gno.land path, and characters that could close a markdown link are refused. Tests cover `javascript:`, `data:` and `)[x](…)` break-outs.
-- **Bounded storage and rendering.**
-  - Links: at most 12.
-  - Guestbook: the newest 50 messages per page.
-  - Tips: the newest 10 tip records.
-  - Ranking: scans at most 2,000 pages.
-  - Text fields have character limits.
-  - Guestbook signing has a 3-block cooldown per signer per page.
-- **Read-only getters return copies** (`ProfileOf`), never pointers into realm state.
-- **Moderation is light.** The deployer can hide a page from public lists (`SetHidden`). Hidden pages stay reachable and say they were hidden. Hiding cannot edit or delete a page, and it can't touch funds.
-- **Every action emits an event**: `Register`, `Update`, `Cheer`, `Sign`, `Tip`, `Transfer`, `Release`. Indexers and dashboards can count usage from them.
+- **Callers.** Every state-changing function gets its caller through `callerOf(cur)`, which checks `cur.IsCurrent()` before reading `cur.Previous()`. No function accepts an address as "who is calling".
+- **Tips.** `Tip` forwards the coins attached to the call to the page owner in the same transaction, using an `OriginSend` banker. `OriginSend` is only trusted together with `IsUserCall()`. A filetest shows a realm calling `Tip` with a wallet's coins being refused. The realm never holds funds.
+- **Rendering.** User text goes through `p/nt/markdown/sanitize/v0` (which also strips bidi and zero-width characters), plus escaping of `|` and `:`. Text inside SVG is XML-escaped. Form values are HTML-escaped. Links must be `https://`, `http://`, `mailto:` or a gno.land path, and characters that could close a markdown link are refused.
+- **Identity.** A handle matching someone else's `r/sys/users` name, or a look-alike of it, is refused at registration and on transfer.
+- **Bounds.** 12 links, the newest 50 guestbook messages and 10 tip records per page, length limits on every text field, a 3-block guestbook cooldown per signer, and ranking that scans at most 2,000 pages.
+- **Moderation.** The deployer can hide a page from public lists. Hidden pages stay reachable and say so. Hiding cannot edit, delete or move funds.
+- **Events** for every action: `Register`, `Update`, `Cheer`, `Sign`, `Tip`, `Transfer`, `Release`.
+
+## Numbers
+
+Measured on Onyx while deploying v1:
+
+| Package | Gas to deploy |
+|---|---|
+| `linkcard/v1` | 42.6M |
+| `signpost/v1` | 85.4M |
+| `home` | 5.3M |
+
+## Honest limits
+
+- Packages on Gno can't be replaced, so each release lives at a new path (`signpost/v1`). Pages don't carry over from the first deployment.
+- The fonts are system font stacks: an SVG inside an image cannot load web fonts, so lettering varies a little between operating systems.
+- gnoweb draws a frame around every linked image, so the arms are separate boards rather than one continuous post.
+- A filetest can't act as a real wallet sending coins, so the tip transfer itself is covered by a unit test (`TestTip`) rather than a filetest.
 
 ## Run it locally
 
 ```sh
-# install gno, gnokey, gnodev: https://docs.gno.land/builders/install
-gno test ./p/linkcard ./r/signpost -v     # unit tests
-gnodev ./p/linkcard ./r/signpost          # local chain + gnoweb on http://localhost:8888
+# gno, gnokey and gnodev: https://docs.gno.land/builders/install
+gno test ./p/linkcard ./r/signpost ./r/home       # unit tests and filetests
+gnodev local -paths gno.land/r/signpost/signpost  # local chain + gnoweb on :8888
 ```
-
-Open `http://localhost:8888/r/signpost/signpost`. gnodev funds your local keys, so you can register right away.
 
 ## Deploy
 
 ```sh
-gnokey add signpost                     # once; get test GNOT at https://faucet.gno.land
-./scripts/deploy.sh signpost onyx       # tests, rewrites paths to your g1 namespace, publishes both packages
+gnokey add signpost                          # once; test GNOT at https://faucet.gno.land
+./scripts/deploy.sh signpost onyx v1         # tests, rewrites paths to your namespace, publishes
 ```
+
+Already-published packages are skipped, so a failed run can simply be repeated.
 
 ## Roadmap
 
-- **Verified links:** prove a GitHub or X account by posting your `g1…` address there.
-- A tiny web editor with Adena for people who never open the Actions tab.
-- Badges from other realms ("shipped on Gno", "Gnome Tavern builder").
-- Mainnet deployment.
+- Verified links: prove a GitHub or X account by posting your `g1…` address there.
+- Badges from other realms, such as GnoBuilders quest badges.
+- Mainnet.
 
 ## License
 
