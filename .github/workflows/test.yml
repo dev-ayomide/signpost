@@ -1,0 +1,35 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gno:
+    runs-on: ubuntu-latest
+    env:
+      GNO_VERSION: v1.8.1 # the gno release the Onyx testnet runs
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install gno ${{ env.GNO_VERSION }}
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSfL -o "$HOME/bin/gno" "https://github.com/gnolang/gno/releases/download/$GNO_VERSION/gno_linux_amd64"
+          chmod +x "$HOME/bin/gno"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch the standard library and on-chain dependencies
+        run: |
+          git clone --quiet --depth 1 --branch "$GNO_VERSION" --filter=blob:none --sparse https://github.com/gnolang/gno "$RUNNER_TEMP/gno"
+          git -C "$RUNNER_TEMP/gno" sparse-checkout set gnovm/stdlibs gnovm/tests/stdlibs examples/gno.land/p examples/gno.land/r/sys examples/gno.land/r/gov examples/gno.land/r/demo/profile
+          echo "GNOROOT=$RUNNER_TEMP/gno" >> "$GITHUB_ENV"
+
+      - name: Format
+        run: gno fmt -diff ./...
+
+      - name: Lint
+        run: gno lint ./...
+
+      - name: Test (unit tests and filetests)
+        run: gno test -v ./p/linkcard ./r/signpost
