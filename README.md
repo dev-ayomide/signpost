@@ -9,7 +9,7 @@ Claim a handle and you get a hanging tavern sign: a gnome of your own, your name
 | **Live (Onyx testnet)** | https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1 |
 | **Themes gallery** | https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/signpost/v1:themes |
 | **Home realm demo** | https://onyx.testnets.gno.land/r/g1fvkz2u3a3w7cfj24sn5rcz5nqd8gjdlfdu2z33/home |
-| **Demo video** | _(added after recording)_ |
+| **Demo video** | https://youtu.be/sHB8Ojm7NFI (4½ min: claim a page, edit it, cheer, tip, guestbook) |
 | **Tests** | 25 unit tests + 3 filetests, run by CI on gno v1.8.1 ([workflow](.github/workflows/test.yml)) |
 
 ## For judges
