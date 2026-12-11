@@ -210,12 +210,12 @@ func renderPage(p *page) string {
 	b.WriteString("<gno-details summary=\"Owner tools: edit this page (only its owner can)\">\n\n")
 	b.WriteString(form("SetProfile", "Edit name, bio and theme",
 		input("name", p.Name, "Display name", false),
-		input("bio", p.Bio, "A line or two about you", false),
+		input("bio", p.Bio, "Bio: a line or two about you", false),
 		input("theme", p.Theme, "One of: "+strings.Join(linkcard.ThemeNames(), ", "), false),
 	))
 	b.WriteString(form("AddLink", "Add a link",
-		input("label", "", "What the sign says, e.g. My blog", false),
-		input("url", "", "https://…, mailto:…, or a /r/ path", false),
+		input("label", "", "Link name painted on the sign, e.g. GitHub (not the address)", false),
+		input("url", "", "Link address: https://…, mailto:… or a /r/ path", false),
 	))
 	b.WriteString("More: [move a link](" + self.Call("MoveLink", "from", "", "to", "") + ") · [remove a link](" +
 		self.Call("RemoveLink", "position", "") + ") · [reroll your gnome](" + self.Call("SetAvatar", "seed", "") +

@@ -3,7 +3,7 @@
 #
 #   ./scripts/deploy.sh <gnokey-key-name> [network] [version]
 #
-# network: onyx (default, the current testnet) or local (gnodev on :26657).
+# network: onyx (default, the current testnet), mainnet (gnoland-1) or local (gnodev on :26657).
 # version: the path suffix for this release (default v1). Packages on Gno
 # cannot be overwritten, so each release goes to a new path, e.g.
 # gno.land/r/<addr>/signpost/v1, and older releases stay live.
@@ -15,14 +15,15 @@
 # skipped. gnokey asks for your key's password for each transaction.
 set -euo pipefail
 
-KEY="${1:?usage: deploy.sh <gnokey-key-name> [onyx|local]}"
+KEY="${1:?usage: deploy.sh <gnokey-key-name> [onyx|mainnet|local]}"
 NET="${2:-onyx}"
 VER="${3:-v1}"
 
 case "$NET" in
   onyx)  REMOTE="https://rpc.onyx.testnets.gno.land:443"; CHAINID="onyx-1"; WEB="https://onyx.testnets.gno.land" ;;
+  mainnet) REMOTE="https://rpc.gno.land:443";         CHAINID="gnoland-1"; WEB="https://gno.land" ;;
   local) REMOTE="http://127.0.0.1:26657";               CHAINID="dev";    WEB="http://127.0.0.1:8888" ;;
-  *) echo "unknown network: $NET (use onyx or local)"; exit 1 ;;
+  *) echo "unknown network: $NET (use onyx, mainnet or local)"; exit 1 ;;
 esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
